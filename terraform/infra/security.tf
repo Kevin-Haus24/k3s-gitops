@@ -14,14 +14,14 @@ resource "yandex_vpc_security_group" "nodes" {
     description    = "SSH с моего адреса"
     protocol       = "TCP"
     port           = 22
-    v4_cidr_blocks = [var.admin_cidr]
+    v4_cidr_blocks = distinct(var.admin_cidrs)
   }
 
   ingress {
     description    = "Kubernetes API с моего адреса"
     protocol       = "TCP"
     port           = 6443
-    v4_cidr_blocks = [var.admin_cidr]
+    v4_cidr_blocks = distinct(var.admin_cidrs)
   }
 
   egress {

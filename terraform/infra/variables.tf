@@ -13,9 +13,9 @@ variable "subnets" {
   }
 }
 
-variable "admin_cidr" {
-  description = "Адрес, с которого разрешены SSH и Kubernetes API"
-  type        = string
+variable "admin_cidrs" {
+  description = "Адреса, с которых разрешены SSH и Kubernetes API"
+  type        = list(string)
 }
 
 variable "nodes" {
