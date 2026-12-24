@@ -1,0 +1,31 @@
+# Terraform
+.terraform/
+*.tfstate
+*.tfstate.*
+*.tfvars
+*.tfvars.json
+*.tfplan
+crash.log
+crash.*.log
+
+# Keys / Secrets
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+*key*.json
+id_rsa*
+id_ed25519*
+.vault_pass*
+*kubeconfig*
+
+# Python
+.venv/
+__pycache__/
+
+
+.idea/
+.vscode/
+*.swp
+.DS_Store
