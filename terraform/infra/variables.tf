@@ -12,3 +12,8 @@ variable "subnets" {
     ru-central1-d = "10.10.3.0/24"
   }
 }
+
+variable "admin_cidr" {
+  description = "Адрес, с которого разрешены SSH и Kubernetes API"
+  type        = string
+}
