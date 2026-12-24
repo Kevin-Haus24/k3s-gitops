@@ -29,3 +29,6 @@ __pycache__/
 .vscode/
 *.swp
 .DS_Store
+
+# Draft docs, not published yet
+docs/architecture.md
