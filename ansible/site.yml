@@ -16,3 +16,21 @@
   become: true
   roles:
     - k3s
+
+
+- name: Забрать доступ к кластеру на свой компьютер
+  hosts: masters[0]
+  become: true
+  tasks:
+    - name: Прочитать kubeconfig с мастера
+      ansible.builtin.slurp:
+        src: /etc/rancher/k3s/k3s.yaml
+      register: k3s_kubeconfig
+
+    - name: Сохранить его рядом с внешним адресом мастера
+      ansible.builtin.copy:
+        content: "{{ k3s_kubeconfig.content | b64decode | replace('127.0.0.1', ansible_host) }}"
+        dest: "{{ playbook_dir }}/kubeconfig"
+        mode: "0600"
+      delegate_to: localhost
+      become: false
