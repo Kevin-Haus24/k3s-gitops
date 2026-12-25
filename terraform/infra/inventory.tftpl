@@ -1,0 +1,16 @@
+[masters]
+%{ for name, node in nodes ~}
+%{ if node.role == "master" ~}
+${name} ansible_host=${vms[name].network_interface[0].nat_ip_address} node_ip=${vms[name].network_interface[0].ip_address}
+%{ endif ~}
+%{ endfor ~}
+
+[workers]
+%{ for name, node in nodes ~}
+%{ if node.role == "worker" ~}
+${name} ansible_host=${vms[name].network_interface[0].nat_ip_address} node_ip=${vms[name].network_interface[0].ip_address}
+%{ endif ~}
+%{ endfor ~}
+
+[all:vars]
+ansible_user=ubuntu
