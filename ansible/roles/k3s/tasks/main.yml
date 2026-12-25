@@ -27,6 +27,8 @@
   environment:
     INSTALL_K3S_VERSION: "{{ k3s_version }}"
     INSTALL_K3S_EXEC: "{{ k3s_role }}"
+  async: 1800
+  poll: 10
 
 - name: Дождаться, пока узел станет Ready
   ansible.builtin.command:
