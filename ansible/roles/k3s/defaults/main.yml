@@ -1,0 +1,5 @@
+k3s_version: v1.37.4+k3s1
+k3s_role: "{{ 'server' if inventory_hostname in groups['masters'] else 'agent' }}"
+k3s_service: "{{ 'k3s' if k3s_role == 'server' else 'k3s-agent' }}"
+k3s_first_master: "{{ groups['masters'][0] }}"
+k3s_token: "{{ lookup('ansible.builtin.password', playbook_dir + '/.k3s_token', length=32, chars=['ascii_letters', 'digits']) }}"

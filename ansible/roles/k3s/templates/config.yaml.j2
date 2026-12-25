@@ -1,0 +1,15 @@
+token: {{ k3s_token }}
+node-ip: {{ node_ip }}
+{% if inventory_hostname == k3s_first_master %}
+cluster-init: true
+{% else %}
+server: https://{{ hostvars[k3s_first_master].node_ip }}:6443
+{% endif %}
+{% if k3s_role == 'server' %}
+tls-san:
+{% for host in groups['masters'] %}
+  - {{ hostvars[host].ansible_host }}
+{% endfor %}
+node-taint:
+  - node-role.kubernetes.io/control-plane:NoSchedule
+{% endif %}
