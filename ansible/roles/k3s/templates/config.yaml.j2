@@ -7,9 +7,7 @@ server: https://{{ hostvars[k3s_first_master].node_ip }}:6443
 {% endif %}
 {% if k3s_role == 'server' %}
 tls-san:
-{% for host in groups['masters'] %}
-  - {{ hostvars[host].ansible_host }}
-{% endfor %}
+  - {{ api_domain }}
 node-taint:
   - node-role.kubernetes.io/control-plane:NoSchedule
 {% endif %}

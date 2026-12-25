@@ -11,7 +11,8 @@ output "nodes" {
 output "ansible_inventory" {
   description = "Список машин для Ansible"
   value = templatefile("${path.module}/inventory.tftpl", {
-    nodes = var.nodes
-    vms   = yandex_compute_instance.node
+    nodes      = var.nodes
+    vms        = yandex_compute_instance.node
+    api_domain = local.api_domain
   })
 }

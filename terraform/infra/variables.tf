@@ -35,3 +35,13 @@ variable "nodes" {
     worker-2 = { role = "worker", zone = "ru-central1-d", cores = 2, memory = 6, disk = 30 }
   }
 }
+
+variable "cloudflare_zone_id" {
+  description = "ID зоны домена в Cloudflare"
+  type        = string
+}
+
+variable "domain" {
+  description = "Домен проекта, задаётся в файле .env"
+  type        = string
+}

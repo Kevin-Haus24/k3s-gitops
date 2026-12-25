@@ -6,6 +6,11 @@ terraform {
       source  = "yandex-cloud/yandex"
       version = "~> 0.271.0"
     }
+
+    cloudflare = {
+      source  = "cloudflare/cloudflare"
+      version = "~> 5.30.0"
+    }
   }
 
   backend "s3" {

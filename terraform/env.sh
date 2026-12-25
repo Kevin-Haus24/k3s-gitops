@@ -1,6 +1,10 @@
 # Запускать из папки terraform/infra: source ../env.sh
 export TF_VAR_folder_id=$(yc config get folder-id)
 
+# Настройки проекта: домен задаётся в файле .env в корне репозитория
+source ../../.env
+export TF_VAR_domain=$DOMAIN
+
 # Мои внешние адреса: только с них открыты SSH и Kubernetes API.
 # VPN пускает российские сайты напрямую, поэтому адресов два:
 # ipify видит адрес VPN, ip.nic.ru видит домашний.
@@ -21,6 +25,11 @@ for i in 1 2 3; do
 done
 export YC_TOKEN
 
+# Cloudflare: токен лежит в домашней папке, ID зоны узнаём по нему
+export CLOUDFLARE_API_TOKEN=$(cat ~/.cloudflare_token)
+export TF_VAR_cloudflare_zone_id=$(curl -s -m 10 -H "Authorization: Bearer $CLOUDFLARE_API_TOKEN" \
+  "https://api.cloudflare.com/client/v4/zones?name=$DOMAIN" | jq -r '.result[0].id // empty')
+
 # Итог: сообщаем, чего не хватает
 if [ -z "$TF_VAR_folder_id" ]; then
   echo "ОШИБКА: не найден ID каталога, проверь yc config"
@@ -30,6 +39,8 @@ elif [ -z "$AWS_SECRET_ACCESS_KEY" ]; then
   echo "ОШИБКА: нет ключей от бакета, запусти из папки terraform/infra"
 elif [ -z "$YC_TOKEN" ]; then
   echo "ОШИБКА: не получен токен сервисного аккаунта"
+elif [ -z "$TF_VAR_cloudflare_zone_id" ]; then
+  echo "ОШИБКА: нет доступа к Cloudflare, проверь ~/.cloudflare_token"
 else
   echo "Доступы готовы, SSH откроется для $VPN_IP и $HOME_IP"
 fi
