@@ -37,7 +37,7 @@ spec:
 
     gateway:
       annotations:
-        cert-manager.io/cluster-issuer: letsencrypt-staging
+        cert-manager.io/cluster-issuer: {{ cert_issuer }}
       listeners:
         web:
           port: 8000

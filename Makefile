@@ -1,6 +1,8 @@
 SHELL := /bin/bash
 export KUBECONFIG := $(CURDIR)/ansible/kubeconfig
 
+ISSUER ?= letsencrypt-staging
+
 INFRA := cd terraform/infra && source ../env.sh
 
 .PHONY: help init plan infra cluster status argocd up down
@@ -18,7 +20,7 @@ infra: ## Создать машины и список для Ansible
 	$(INFRA) && terraform apply && terraform output -raw ansible_inventory > ../../ansible/inventory.ini
 
 cluster: ## Дождаться машин и поставить k3s
-	cd ansible && ansible all -m wait_for_connection -a "timeout=180" && ansible-playbook site.yml
+	cd ansible && ansible all -m wait_for_connection -a "timeout=180" && ansible-playbook site.yml -e cert_issuer=$(ISSUER)
 
 status: ## Показать узлы кластера
 	kubectl get nodes
