@@ -32,11 +32,20 @@ def check(url):
     ms = round((time.monotonic() - start) * 1000)
     return up, detail, ms
 
+def wait_for_database():
+    while not stop.is_set():
+        try:
+            db.init()
+            return
+        except psycopg.OperationalError as error:
+            log.warning("database is not ready: %s", error)
+            stop.wait(5)
+
 
 def main():
     signal.signal(signal.SIGTERM, lambda *_: stop.set())
     signal.signal(signal.SIGINT, lambda *_: stop.set())
-    db.init()
+    wait_for_database()
     log.info("started: %d sites, every %d s", len(SITES), INTERVAL)
 
     while not stop.is_set():

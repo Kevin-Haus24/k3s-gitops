@@ -14,6 +14,9 @@ on:
 permissions:
   contents: read
 
+concurrency:
+  group: app-${{ github.ref }}
+
 env:
   IMAGE: ghcr.io/kevin-haus24/status-page
 
@@ -22,7 +25,7 @@ jobs:
     runs-on: ubuntu-24.04
     timeout-minutes: 10
     permissions:
-      contents: read
+      contents: write
       packages: write
     steps:
       - uses: actions/checkout@v7
@@ -52,3 +55,13 @@ jobs:
         run: |
           docker tag app-web "$IMAGE:$GITHUB_SHA"
           docker push "$IMAGE:$GITHUB_SHA"
+
+      - name: Update the tag in Git
+        if: github.event_name == 'push'
+        run: |
+          sed -i "s|^  tag: .*|  tag: $GITHUB_SHA|" charts/status-page/values.yaml
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git diff --quiet || git commit -am "chore: deploy status-page ${GITHUB_SHA::7}"
+          git pull --rebase
+          git push
