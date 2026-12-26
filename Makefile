@@ -3,7 +3,7 @@ export KUBECONFIG := $(CURDIR)/ansible/kubeconfig
 
 INFRA := cd terraform/infra && source ../env.sh
 
-.PHONY: help init plan infra cluster status up down
+.PHONY: help init plan infra cluster status argocd up down
 
 help: ## Показать список команд
 	@grep -E '^[a-z]+:.*##' Makefile | sed 's/:.*## /\t/' | expand -t 12
@@ -22,6 +22,11 @@ cluster: ## Дождаться машин и поставить k3s
 
 status: ## Показать узлы кластера
 	kubectl get nodes
+
+argocd: ## Открыть панель Argo CD, выход Ctrl+C
+	@PASS=$$(kubectl -n argocd get secret argocd-initial-admin-secret -o go-template='{{.data.password | base64decode}}') && echo "Логин: admin  Пароль: $$PASS"
+	@(sleep 3; explorer.exe https://localhost:8080) >/dev/null 2>&1 &
+	kubectl -n argocd port-forward svc/argocd-server 8080:443
 
 up: infra cluster status ## Поднять всё с нуля
 
