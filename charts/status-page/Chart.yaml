@@ -1,0 +1,4 @@
+apiVersion: v2
+name: status-page
+description: Checks websites and shows their status
+version: 0.1.0

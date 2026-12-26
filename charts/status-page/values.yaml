@@ -1,0 +1,9 @@
+image:
+  repository: ghcr.io/kevin-haus24/status-page
+  tag: 07639b2784bb42a5a33b0add2678e44367a3d7ac
+
+checkInterval: 60
+sites:
+  - https://github.com
+  - https://ya.ru
+  - https://no-such-site.invalid
