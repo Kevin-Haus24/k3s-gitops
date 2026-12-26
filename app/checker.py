@@ -1,0 +1,50 @@
+import logging
+import os
+import signal
+import threading
+import time
+
+import httpx
+
+SITES = os.environ["SITES"].split()
+INTERVAL = int(os.getenv("CHECK_INTERVAL", "60"))
+TIMEOUT = 10
+
+logging.basicConfig(level=logging.INFO, format="%(asctime)s %(levelname)s %(message)s")
+logging.getLogger("httpx").setLevel(logging.WARNING)
+log = logging.getLogger("checker")
+
+stop = threading.Event()
+
+
+def check(url):
+    start = time.monotonic()
+    try:
+        response = httpx.get(url, timeout=TIMEOUT, follow_redirects=True)
+        up = response.status_code < 400
+        detail = str(response.status_code)
+    except (httpx.HTTPError, httpx.InvalidURL) as error:
+        up = False
+        detail = type(error).__name__
+    ms = round((time.monotonic() - start) * 1000)
+    return up, detail, ms
+
+
+def main():
+    signal.signal(signal.SIGTERM, lambda *_: stop.set())
+    signal.signal(signal.SIGINT, lambda *_: stop.set())
+    log.info("started: %d sites, every %d s", len(SITES), INTERVAL)
+
+    while not stop.is_set():
+        for url in SITES:
+            if stop.is_set():
+                break
+            up, detail, ms = check(url)
+            log.info("%s %s %s %d ms", "UP" if up else "DOWN", url, detail, ms)
+        stop.wait(INTERVAL)
+
+    log.info("stopped")
+
+
+if __name__ == "__main__":
+    main()
