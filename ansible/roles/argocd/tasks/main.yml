@@ -1,0 +1,20 @@
+- name: Отдать описание Argo CD кластеру
+  ansible.builtin.copy:
+    src: argocd.yaml
+    dest: /var/lib/rancher/k3s/server/manifests/argocd.yaml
+    mode: "0600"
+
+- name: Дождаться, пока Argo CD запустится
+  ansible.builtin.command:
+    cmd: k3s kubectl -n argocd rollout status {{ item }} --timeout=10s
+  loop:
+    - deployment/argocd-redis
+    - deployment/argocd-server
+    - deployment/argocd-repo-server
+    - deployment/argocd-applicationset-controller
+    - statefulset/argocd-application-controller
+  register: argocd_rollout
+  until: argocd_rollout.rc == 0
+  retries: 200
+  delay: 5
+  changed_when: false

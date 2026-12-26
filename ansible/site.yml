@@ -34,3 +34,9 @@
         mode: "0600"
       delegate_to: localhost
       become: false
+
+- name: Поставить Argo CD
+  hosts: masters[0]
+  become: true
+  roles:
+    - argocd
