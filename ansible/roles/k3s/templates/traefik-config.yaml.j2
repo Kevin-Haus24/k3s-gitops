@@ -36,6 +36,8 @@ spec:
         enabled: true
 
     gateway:
+      annotations:
+        cert-manager.io/cluster-issuer: letsencrypt-staging
       listeners:
         web:
           port: 8000
@@ -43,3 +45,12 @@ spec:
           hostname: {{ web_domain }}
           namespacePolicy:
             from: All
+        websecure:
+          port: 8443
+          protocol: HTTPS
+          hostname: {{ web_domain }}
+          namespacePolicy:
+            from: All
+          mode: Terminate
+          certificateRefs:
+            - name: k3s-status-tls

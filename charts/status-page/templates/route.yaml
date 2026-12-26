@@ -7,6 +7,9 @@ spec:
     - name: traefik-gateway
       namespace: kube-system
       sectionName: web
+    - name: traefik-gateway
+      namespace: kube-system
+      sectionName: websecure
   rules:
     - backendRefs:
         - name: web
