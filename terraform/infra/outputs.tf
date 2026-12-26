@@ -14,5 +14,6 @@ output "ansible_inventory" {
     nodes      = var.nodes
     vms        = yandex_compute_instance.node
     api_domain = local.api_domain
+    web_domain = local.web_domain
   })
 }

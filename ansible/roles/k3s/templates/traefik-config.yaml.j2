@@ -30,3 +30,16 @@ spec:
             labelSelector:
               matchLabels:
                 app.kubernetes.io/name: traefik
+
+    providers:
+      kubernetesGateway:
+        enabled: true
+
+    gateway:
+      listeners:
+        web:
+          port: 8000
+          protocol: HTTP
+          hostname: {{ web_domain }}
+          namespacePolicy:
+            from: All
