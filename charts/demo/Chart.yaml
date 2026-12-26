@@ -1,0 +1,4 @@
+apiVersion: v2
+name: demo
+description: Small web page to test GitOps
+version: 0.1.0

@@ -18,3 +18,10 @@
   retries: 200
   delay: 5
   changed_when: false
+
+
+- name: Показать Argo CD, за какой папкой в Git следить
+  ansible.builtin.copy:
+    src: root.yaml
+    dest: /var/lib/rancher/k3s/server/manifests/argocd-root.yaml
+    mode: "0600"
