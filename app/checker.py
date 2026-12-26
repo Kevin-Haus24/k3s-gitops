@@ -5,6 +5,9 @@ import threading
 import time
 
 import httpx
+import psycopg
+
+import db
 
 SITES = os.environ["SITES"].split()
 INTERVAL = int(os.getenv("CHECK_INTERVAL", "60"))
@@ -33,6 +36,7 @@ def check(url):
 def main():
     signal.signal(signal.SIGTERM, lambda *_: stop.set())
     signal.signal(signal.SIGINT, lambda *_: stop.set())
+    db.init()
     log.info("started: %d sites, every %d s", len(SITES), INTERVAL)
 
     while not stop.is_set():
@@ -41,6 +45,10 @@ def main():
                 break
             up, detail, ms = check(url)
             log.info("%s %s %s %d ms", "UP" if up else "DOWN", url, detail, ms)
+            try:
+                db.save(url, up, detail, ms)
+            except psycopg.Error as error:
+                log.error("not saved: %s", error)
         stop.wait(INTERVAL)
 
     log.info("stopped")
