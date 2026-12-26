@@ -1,0 +1,42 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta http-equiv="refresh" content="30">
+  <title>Status page</title>
+  <style>
+    body { font-family: system-ui, sans-serif; max-width: 860px; margin: 40px auto; padding: 0 16px; color: #1f2933; }
+    table { width: 100%; border-collapse: collapse; }
+    th, td { text-align: left; padding: 12px 8px; border-bottom: 1px solid #d9e2ec; }
+    th { color: #52606d; font-weight: 500; }
+    .up { color: #18794e; font-weight: 600; }
+    .down { color: #c62a2f; font-weight: 600; }
+    .stale { color: #8a6100; font-weight: 600; }
+  </style>
+</head>
+<body>
+  <h1>Status page</h1>
+  <table>
+    <tr><th>Site</th><th>Status</th><th>Response</th><th>Time</th><th>Uptime, 24 h</th><th>Last check, UTC</th></tr>
+    {% for site in sites %}
+    <tr>
+      <td>{{ site.url }}</td>
+      {% if site.stale %}
+      <td class="stale">NO DATA</td>
+      {% elif site.up %}
+      <td class="up">UP</td>
+      {% else %}
+      <td class="down">DOWN</td>
+      {% endif %}
+      <td>{{ site.detail }}</td>
+      <td>{{ site.ms }} ms</td>
+      <td>{{ site.uptime }} %</td>
+      <td>{{ site.checked_at.strftime("%d.%m %H:%M:%S") }}</td>
+    </tr>
+    {% else %}
+    <tr><td colspan="6">No checks yet</td></tr>
+    {% endfor %}
+  </table>
+</body>
+</html>

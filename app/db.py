@@ -1,12 +1,13 @@
 import os
 
 import psycopg
+from psycopg.rows import dict_row
 
 DATABASE_URL = os.environ["DATABASE_URL"]
 
 
 def connect():
-    return psycopg.connect(DATABASE_URL, connect_timeout=5)
+    return psycopg.connect(DATABASE_URL, connect_timeout=5, options="-c timezone=UTC")
 
 
 def init():
@@ -30,3 +31,24 @@ def save(url, up, detail, ms):
             "INSERT INTO checks (url, up, detail, ms) VALUES (%s, %s, %s, %s)",
             (url, up, detail, ms),
         )
+
+
+def status():
+    with connect() as conn:
+        return conn.cursor(row_factory=dict_row).execute("""
+            WITH last AS (
+                SELECT DISTINCT ON (url) url, up, detail, ms, checked_at
+                FROM checks
+                ORDER BY url, checked_at DESC
+            ),
+            day AS (
+                SELECT url, round(100.0 * count(*) FILTER (WHERE up) / count(*), 1)::float AS uptime
+                FROM checks
+                WHERE checked_at > now() - interval '24 hours'
+                GROUP BY url
+            )
+            SELECT url, up, detail, ms, checked_at, uptime,
+                   checked_at < now() - interval '5 minutes' AS stale
+            FROM last JOIN day USING (url)
+            ORDER BY url
+        """).fetchall()
