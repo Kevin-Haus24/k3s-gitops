@@ -35,6 +35,12 @@
       delegate_to: localhost
       become: false
 
+- name: Подготовить мониторинг
+  hosts: masters[0]
+  become: true
+  roles:
+    - monitoring
+
 - name: Поставить Argo CD
   hosts: masters[0]
   become: true

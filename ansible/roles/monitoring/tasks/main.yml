@@ -1,0 +1,5 @@
+- name: Отдать кластеру пароль Grafana
+  ansible.builtin.template:
+    src: grafana-secret.yaml.j2
+    dest: /var/lib/rancher/k3s/server/manifests/grafana-secret.yaml
+    mode: "0600"

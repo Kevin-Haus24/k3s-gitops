@@ -5,7 +5,7 @@ ISSUER ?= letsencrypt-staging
 
 INFRA := cd terraform/infra && source ../env.sh
 
-.PHONY: help init plan infra cluster status argocd up down
+.PHONY: help init plan infra cluster status argocd grafana up down
 
 help: ## Показать список команд
 	@grep -E '^[a-z]+:.*##' Makefile | sed 's/:.*## /\t/' | expand -t 12
@@ -29,6 +29,11 @@ argocd: ## Открыть панель Argo CD, выход Ctrl+C
 	@PASS=$$(kubectl -n argocd get secret argocd-initial-admin-secret -o go-template='{{.data.password | base64decode}}') && echo "Логин: admin  Пароль: $$PASS"
 	@(sleep 3; explorer.exe https://localhost:8080) >/dev/null 2>&1 &
 	kubectl -n argocd port-forward svc/argocd-server 8080:443
+
+grafana: ## Открыть графики Grafana, выход Ctrl+C
+	@echo "Логин: admin  Пароль: $$(cat ansible/.grafana_password)"
+	@(sleep 3; explorer.exe http://localhost:3000) >/dev/null 2>&1 &
+	kubectl -n monitoring port-forward svc/monitoring-grafana 3000:80
 
 up: infra cluster status ## Поднять всё с нуля
 
