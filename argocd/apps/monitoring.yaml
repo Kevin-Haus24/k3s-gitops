@@ -21,6 +21,12 @@ spec:
           enabled: false
         kubeEtcd:
           enabled: false
+        kubelet:
+          serviceMonitor:
+            metricRelabelings:
+              - sourceLabels: [__name__]
+                regex: (apiserver|etcd)_.+
+                action: drop
         alertmanager:
           enabled: false
         prometheus:
