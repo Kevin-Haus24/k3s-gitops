@@ -1,0 +1,9 @@
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: sites-dashboard
+  labels:
+    grafana_dashboard: "1"
+data:
+  sites.json: |-
+{{ .Files.Get "dashboards/sites.json" | indent 4 }}
