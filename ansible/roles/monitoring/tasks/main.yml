@@ -3,3 +3,10 @@
     src: grafana-secret.yaml.j2
     dest: /var/lib/rancher/k3s/server/manifests/grafana-secret.yaml
     mode: "0600"
+
+
+- name: Отдать кластеру доступ к боту Telegram
+  ansible.builtin.template:
+    src: telegram-secret.yaml.j2
+    dest: /var/lib/rancher/k3s/server/manifests/telegram-secret.yaml
+    mode: "0600"

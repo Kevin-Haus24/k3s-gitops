@@ -1,0 +1,22 @@
+apiVersion: monitoring.coreos.com/v1
+kind: PrometheusRule
+metadata:
+  name: sites
+spec:
+  groups:
+    - name: sites
+      rules:
+        - alert: SiteDown
+          expr: max by (url) (site_up) == 0
+          for: 2m
+          labels:
+            severity: critical
+          annotations:
+            summary: Сайт не отвечает {{ "{{ $labels.url }}" }}
+        - alert: CheckerDown
+          expr: absent(site_up)
+          for: 5m
+          labels:
+            severity: critical
+          annotations:
+            summary: Проверяльщик не отдаёт метрики
