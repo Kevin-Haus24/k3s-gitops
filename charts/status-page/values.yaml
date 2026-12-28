@@ -1,6 +1,6 @@
 image:
   repository: ghcr.io/kevin-haus24/status-page
-  tag: 2cd8004ef36421449dae4faccc40f1655486bc8e
+  tag: d17ae1fc580685771e9eda4dd763f1ea6524bd0f
 
 checkInterval: 60
 sites:
