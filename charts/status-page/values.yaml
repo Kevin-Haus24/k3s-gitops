@@ -6,4 +6,3 @@ checkInterval: 60
 sites:
   - https://github.com
   - https://ya.ru
-  - https://no-such-site.invalid
