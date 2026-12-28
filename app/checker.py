@@ -6,12 +6,18 @@ import time
 
 import httpx
 import psycopg
+from prometheus_client import Gauge, start_http_server
 
 import db
 
 SITES = os.environ["SITES"].split()
 INTERVAL = int(os.getenv("CHECK_INTERVAL", "60"))
 TIMEOUT = 10
+
+METRICS_PORT = 8001
+
+SITE_UP = Gauge("site_up", "1 if the last check succeeded, 0 if it failed", ["url"])
+SITE_SECONDS = Gauge("site_response_seconds", "Duration of the last check", ["url"])
 
 logging.basicConfig(level=logging.INFO, format="%(asctime)s %(levelname)s %(message)s")
 logging.getLogger("httpx").setLevel(logging.WARNING)
@@ -45,6 +51,7 @@ def wait_for_database():
 def main():
     signal.signal(signal.SIGTERM, lambda *_: stop.set())
     signal.signal(signal.SIGINT, lambda *_: stop.set())
+    start_http_server(METRICS_PORT)
     wait_for_database()
     log.info("started: %d sites, every %d s", len(SITES), INTERVAL)
 
@@ -53,6 +60,8 @@ def main():
             if stop.is_set():
                 break
             up, detail, ms = check(url)
+            SITE_UP.labels(url).set(up)
+            SITE_SECONDS.labels(url).set(ms / 1000)
             log.info("%s %s %s %d ms", "UP" if up else "DOWN", url, detail, ms)
             try:
                 db.save(url, up, detail, ms)

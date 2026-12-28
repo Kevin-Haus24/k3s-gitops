@@ -18,6 +18,9 @@ spec:
         - name: checker
           image: "{{ .Values.image.repository }}:{{ .Values.image.tag }}"
           command: ["python", "checker.py"]
+          ports:
+            - name: metrics
+              containerPort: 8001
           env:
             - name: SITES
               value: {{ join " " .Values.sites | quote }}
