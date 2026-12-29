@@ -1,0 +1,59 @@
+name: infra
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - "terraform/**"
+      - "ansible/**"
+      - "charts/**"
+      - ".github/workflows/infra.yml"
+  pull_request:
+    paths:
+      - "terraform/**"
+      - "ansible/**"
+      - "charts/**"
+      - ".github/workflows/infra.yml"
+
+permissions:
+  contents: read
+
+jobs:
+  terraform:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    strategy:
+      fail-fast: false
+      matrix:
+        module: [bootstrap, infra, cert]
+    defaults:
+      run:
+        working-directory: terraform/${{ matrix.module }}
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: hashicorp/setup-terraform@v4
+        with:
+          terraform_version: "~1.17.0"
+
+      - name: Check formatting
+        run: terraform fmt -check -diff
+
+      - name: Download providers without the state
+        run: terraform init -backend=false -input=false
+
+      - name: Validate
+        run: terraform validate
+
+  ansible-and-helm:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v7
+
+      - name: Check the playbook
+        working-directory: ansible
+        run: ansible-playbook -i localhost, site.yml --syntax-check
+
+      - name: Check the charts
+        run: helm lint charts/*
