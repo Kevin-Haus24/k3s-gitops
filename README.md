@@ -14,7 +14,7 @@ The cluster runs a small application of mine: it checks a list of websites every
 ## How it works
 
 ```mermaid
-flowchart LR
+flowchart TD
     dev([git push]) --> repo[GitHub repository]
     repo --> ci[GitHub Actions<br/>build and test]
     ci -->|image| ghcr[GHCR]

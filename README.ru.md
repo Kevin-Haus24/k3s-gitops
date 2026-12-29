@@ -14,7 +14,7 @@
 ## Как это работает
 
 ```mermaid
-flowchart LR
+flowchart TD
     dev([git push]) --> repo[Репозиторий GitHub]
     repo --> ci[GitHub Actions<br/>сборка и проверка]
     ci -->|образ| ghcr[GHCR]
