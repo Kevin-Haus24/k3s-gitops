@@ -1,26 +1,32 @@
 SHELL := /bin/bash
 export KUBECONFIG := $(CURDIR)/ansible/kubeconfig
 
-ISSUER ?= letsencrypt-staging
-
 INFRA := cd terraform/infra && source ../env.sh
 
-.PHONY: help init plan infra cluster status argocd grafana up down
+CERT := cd terraform/cert && source ../env.sh
+
+.PHONY: help init plan cert infra cluster status argocd grafana up down
 
 help: ## Показать список команд
 	@grep -E '^[a-z]+:.*##' Makefile | sed 's/:.*## /\t/' | expand -t 12
 
 init: ## Подключить state и скачать провайдеры
 	$(INFRA) && terraform init -backend-config="bucket=$$(terraform -chdir=../bootstrap output -raw bucket)"
+	$(CERT) && terraform init -backend-config="bucket=$$(terraform -chdir=../bootstrap output -raw bucket)"
 
 plan: ## Показать, что изменится в облаке
 	$(INFRA) && terraform plan
+
+cert: ## Выпустить или продлить сертификат сайта
+	$(CERT) && terraform apply && umask 077 && \
+	terraform output -raw certificate > ../../ansible/.tls.crt && \
+	terraform output -raw private_key > ../../ansible/.tls.key
 
 infra: ## Создать машины и список для Ansible
 	$(INFRA) && terraform apply && terraform output -raw ansible_inventory > ../../ansible/inventory.ini
 
 cluster: ## Дождаться машин и поставить k3s
-	cd ansible && ansible all -m wait_for_connection -a "timeout=180" && ansible-playbook site.yml -e cert_issuer=$(ISSUER)
+	cd ansible && ansible all -m wait_for_connection -a "timeout=180" && ansible-playbook site.yml
 
 status: ## Показать узлы кластера
 	kubectl get nodes
@@ -35,7 +41,7 @@ grafana: ## Открыть графики Grafana, выход Ctrl+C
 	@(sleep 3; explorer.exe http://localhost:3000) >/dev/null 2>&1 &
 	kubectl -n monitoring port-forward svc/monitoring-grafana 3000:80
 
-up: infra cluster status ## Поднять всё с нуля
+up: cert infra cluster status ## Поднять всё с нуля
 
 down: ## Удалить машины, сеть и DNS-записи
 	$(INFRA) && terraform destroy

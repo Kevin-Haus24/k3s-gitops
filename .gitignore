@@ -37,3 +37,5 @@ docs/architecture.md
 ansible/inventory.ini
 ansible/.k3s_token
 ansible/.grafana_password
+
+ansible/.tls.*

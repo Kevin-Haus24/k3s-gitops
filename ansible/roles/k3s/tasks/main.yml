@@ -46,3 +46,10 @@
     dest: /var/lib/rancher/k3s/server/manifests/traefik-config.yaml
     mode: "0600"
   when: inventory_hostname == k3s_first_master
+
+- name: Отдать кластеру сертификат сайта
+  ansible.builtin.template:
+    src: tls-secret.yaml.j2
+    dest: /var/lib/rancher/k3s/server/manifests/tls-secret.yaml
+    mode: "0600"
+  when: inventory_hostname == k3s_first_master

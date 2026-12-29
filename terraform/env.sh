@@ -27,6 +27,7 @@ export YC_TOKEN
 
 # Cloudflare: токен лежит в домашней папке, ID зоны узнаём по нему
 export CLOUDFLARE_API_TOKEN=$(cat ~/.cloudflare_token)
+export CF_DNS_API_TOKEN=$CLOUDFLARE_API_TOKEN
 export TF_VAR_cloudflare_zone_id=$(curl -s -m 10 -H "Authorization: Bearer $CLOUDFLARE_API_TOKEN" \
   "https://api.cloudflare.com/client/v4/zones?name=$DOMAIN" | jq -r '.result[0].id // empty')
 
