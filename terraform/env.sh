@@ -4,6 +4,7 @@ export TF_VAR_folder_id=$(yc config get folder-id)
 # Настройки проекта: домен задаётся в файле .env в корне репозитория
 source ../../.env
 export TF_VAR_domain=$DOMAIN
+export TF_VAR_ssh_public_key=$(cat ~/.ssh/id_ed25519.pub)
 
 # Мои внешние адреса: только с них открыты SSH и Kubernetes API.
 # VPN пускает российские сайты напрямую, поэтому адресов два:

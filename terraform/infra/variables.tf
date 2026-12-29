@@ -45,3 +45,8 @@ variable "domain" {
   description = "Домен проекта, задаётся в файле .env"
   type        = string
 }
+
+variable "ssh_public_key" {
+  description = "Открытый SSH-ключ для входа на машины"
+  type        = string
+}
